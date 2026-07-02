@@ -97,7 +97,11 @@ pip install -r requirements.txt
 
 ### 2. 准备模型权重
 
-模型权重文件较大，未纳入 Git 仓库。运行推理或 Web 演示前，请将训练好的模型放到：
+模型权重文件较大，未纳入 Git 仓库。已通过 GitHub Release 单独发布：
+
+- [下载 best_model.pt](https://github.com/buan496/laconformer-asr/releases/download/v1.0.0/best_model.pt)
+
+运行推理或 Web 演示前，请将下载后的模型放到：
 
 ```text
 checkpoints/asr/best_model.pt
@@ -187,7 +191,7 @@ python scripts/evaluate_asr.py \
 ## 注意事项
 
 - 本仓库不包含 AISHELL-1、LibriSpeech 原始数据集。
-- 本仓库不提交 `.pt/.pth/.ckpt` 模型权重，避免超过 GitHub 单文件限制。
+- 本仓库不提交 `.pt/.pth/.ckpt` 模型权重；训练好的 `best_model.pt` 通过 GitHub Release 发布。
 - `data/manifests/*.txt` 默认忽略，因为其中包含本机或服务器绝对路径。
 - 训练指标来自有限样本实验，适合作为课程设计/毕业设计原型展示，不代表生产级 ASR 性能。
 
