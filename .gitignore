@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.conda/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Runtime outputs
+logs/
+*.log
+data/history.jsonl
+
+# Datasets and generated manifests with local absolute paths
+data/raw/
+data/datasets/
+data/manifests/*.txt
+data/manifests/*.jsonl
+
+# Model weights and training checkpoints
+checkpoints/**/*.pt
+checkpoints/**/*.pth
+checkpoints/**/*.ckpt
+
+# Build and deployment artifacts
+dist/
+build/
+*.egg-info/
+*.tar
+*.tar.gz
+*.zip
+wheelhouse/
+
+# Local/generated documentation artifacts
+docs/code_explanation.html
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

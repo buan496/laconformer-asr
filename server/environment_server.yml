@@ -1,0 +1,21 @@
+name: asr_thesis
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - numpy
+  - pytorch>=2.7
+  - torchaudio>=2.7
+  - pytorch-cuda=12.4
+  - pip:
+      - flask
+      - jiwer
+      - librosa
+      - soundfile
+      - tqdm
+      - matplotlib
+      - sentencepiece

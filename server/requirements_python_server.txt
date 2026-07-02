@@ -1,0 +1,8 @@
+numpy
+flask
+jiwer
+tqdm
+librosa
+soundfile
+matplotlib
+sentencepiece

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAConformer-ASR</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">LAConformer-ASR · Conformer + LanguageAwareFrontend</p>
+        <h1>LAConformer-ASR</h1>
+        <p class="subtitle">面向中英双语语音识别的端到端原型系统，支持音频上传、在线推理、结果展示与识别历史记录。</p>
+      </div>
+      <div class="status-card">
+        <span>模型状态</span>
+        <strong id="model-state">检测中</strong>
+        <small id="history-tip">历史记录准备中</small>
+      </div>
+    </header>
+
+    <section class="metrics">
+      <article><span>训练样本</span><strong>12,000</strong><small>中英均衡子集</small></article>
+      <article><span>编码深度</span><strong>12 Layers</strong><small>共享 Conformer 主干</small></article>
+      <article><span>语言识别</span><strong id="metric-lang">--</strong><small>LAF 辅助任务</small></article>
+    </section>
+
+    <section class="main-grid">
+      <article class="panel upload-panel">
+        <div class="section-title">
+          <p class="eyebrow">Audio Input</p>
+          <h2>上传音频</h2>
+        </div>
+
+        <form id="upload-form">
+          <label id="dropzone" class="dropzone" for="audio-input">
+            <input id="audio-input" name="audio" type="file" accept=".wav,.mp3,.m4a,.flac" required>
+            <span class="upload-icon">+</span>
+            <strong>选择或拖入音频文件</strong>
+            <small>支持 WAV、MP3、M4A、FLAC</small>
+          </label>
+
+          <div id="file-preview" class="file-preview hidden">
+            <span class="tag">已上传</span>
+            <div>
+              <strong id="file-name">--</strong>
+              <small id="file-meta">--</small>
+            </div>
+          </div>
+
+          <div id="audio-panel" class="audio-panel hidden">
+            <div class="audio-title">
+              <strong>音频预览</strong>
+              <small>识别前可试听上传内容</small>
+            </div>
+            <audio id="audio-player" controls></audio>
+          </div>
+
+          <div class="actions">
+            <button class="primary-btn" type="submit">开始识别</button>
+            <button id="reset-btn" class="ghost-btn" type="button">重新上传</button>
+          </div>
+        </form>
+
+        <div id="loading" class="loading hidden">
+          <span class="spinner"></span>
+          <div>
+            <strong>正在识别</strong>
+            <p id="loading-step">正在读取音频并提取特征...</p>
+          </div>
+        </div>
+
+        <div id="error-card" class="error-box hidden"></div>
+      </article>
+
+      <article class="panel result-panel">
+        <div class="section-title with-action">
+          <div>
+            <p class="eyebrow">Output</p>
+            <h2>识别结果</h2>
+          </div>
+          <button id="copy-btn" class="ghost-btn" type="button">复制文本</button>
+        </div>
+
+        <div id="empty-result" class="empty-result">
+          <strong>等待音频输入</strong>
+          <p>上传音频后，系统会展示文本、语言类别、置信度、音频时长和推理耗时。</p>
+        </div>
+
+        <div id="result-content" class="hidden">
+          <p id="result-text" class="result-text"></p>
+          <div class="result-meta">
+            <div><span>语言</span><strong id="result-language">--</strong></div>
+            <div><span>置信度</span><strong id="result-confidence">--</strong></div>
+            <div><span>音频时长</span><strong id="result-duration">--</strong></div>
+            <div><span>推理耗时</span><strong id="result-latency">--</strong></div>
+          </div>
+          <button id="download-btn" class="primary-btn full-btn" type="button">导出识别文本</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="model-section">
+      <article class="panel model-card">
+        <div class="section-title">
+          <p class="eyebrow">Model Introduction</p>
+          <h2>模型介绍</h2>
+        </div>
+
+        <div class="model-layout">
+          <div class="model-figure">
+            <img src="{{ url_for('static', filename='model_architecture_3d.png') }}?v=6" alt="LAConformer-ASR 模型结构示意图">
+            <a class="figure-link" href="{{ url_for('static', filename='model_architecture_3d.png') }}?v=6" target="_blank" rel="noopener">打开结构图原图</a>
+          </div>
+
+          <div class="model-copy">
+            <div>
+              <strong>基础模型：Conformer</strong>
+              <p>Conformer 结合自注意力和卷积模块，既能建模长距离上下文，也能捕获语音中的局部时频变化。</p>
+            </div>
+            <div>
+              <strong>改进模块：LanguageAwareFrontend</strong>
+              <p>前端由 CNN、BiLSTM 和 Attention 组成，用于预测输入语言并生成语言嵌入。</p>
+            </div>
+            <div>
+              <strong>语言注入：第 6 层</strong>
+              <p>语言嵌入被注入共享 Conformer 编码器中层，使模型在保留共享声学表示的同时具备语言条件信息。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="history-section">
+      <article class="panel">
+        <div class="section-title with-action">
+          <div>
+            <p class="eyebrow">History</p>
+            <h2>识别历史</h2>
+          </div>
+          <button id="clear-history-btn" class="ghost-btn danger" type="button">清空历史</button>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="empty-history">暂无识别记录</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('upload-form');
+    const audioInput = document.getElementById('audio-input');
+    const dropzone = document.getElementById('dropzone');
+    const filePreview = document.getElementById('file-preview');
+    const fileName = document.getElementById('file-name');
+    const fileMeta = document.getElementById('file-meta');
+    const audioPanel = document.getElementById('audio-panel');
+    const audioPlayer = document.getElementById('audio-player');
+    const loading = document.getElementById('loading');
+    const loadingStep = document.getElementById('loading-step');
+    const errorCard = document.getElementById('error-card');
+    const emptyResult = document.getElementById('empty-result');
+    const resultContent = document.getElementById('result-content');
+    const resultText = document.getElementById('result-text');
+    const resultLanguage = document.getElementById('result-language');
+    const resultConfidence = document.getElementById('result-confidence');
+    const resultDuration = document.getElementById('result-duration');
+    const resultLatency = document.getElementById('result-latency');
+    const copyBtn = document.getElementById('copy-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const downloadBtn = document.getElementById('download-btn');
+    const historyList = document.getElementById('history-list');
+    const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+    let latestText = '';
+    let audioUrl = null;
+    let stepTimer = null;
+
+    function formatPercent(value) {
+      if (value === null || value === undefined || Number.isNaN(Number(value))) return '--';
+      return `${Number(value).toFixed(2)}%`;
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return '--';
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
+      return `${(bytes / 1024 / 1024).toFixed(2)}MB`;
+    }
+
+    function showError(message) {
+      errorCard.textContent = message;
+      errorCard.classList.remove('hidden');
+    }
+
+    function hideError() {
+      errorCard.classList.add('hidden');
+      errorCard.textContent = '';
+    }
+
+    function updateFile(file) {
+      if (!file) return;
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      audioUrl = URL.createObjectURL(file);
+      audioPlayer.src = audioUrl;
+      fileName.textContent = file.name;
+      fileMeta.textContent = `${formatSize(file.size)} · ${file.type || '音频文件'}`;
+      filePreview.classList.remove('hidden');
+      audioPanel.classList.remove('hidden');
+      dropzone.classList.add('has-file');
+    }
+
+    function startLoadingSteps() {
+      const steps = ['正在读取音频...', '正在提取 Log-Mel 特征...', '正在进行语言感知建模...', '正在执行 Conformer 编码...', '正在进行 CTC 解码...'];
+      let index = 0;
+      loadingStep.textContent = steps[index];
+      stepTimer = setInterval(() => {
+        index = (index + 1) % steps.length;
+        loadingStep.textContent = steps[index];
+      }, 1000);
+    }
+
+    function stopLoadingSteps() {
+      if (stepTimer) clearInterval(stepTimer);
+      stepTimer = null;
+    }
+
+    async function loadStatus() {
+      const response = await fetch('/api/status');
+      const status = await response.json();
+      const metrics = status.metrics || {};
+      document.getElementById('metric-lang').textContent = formatPercent(metrics.language_accuracy);
+      document.getElementById('model-state').textContent = status.model_loaded ? '已加载' : '未加载';
+      document.getElementById('history-tip').textContent = status.history_mode === 'mysql' ? 'MySQL 历史记录已启用' : '本地历史记录已启用';
+    }
+
+    async function loadHistory() {
+      const response = await fetch('/api/history?limit=8');
+      const payload = await response.json();
+      const items = payload.items || [];
+      if (!items.length) {
+        historyList.innerHTML = '<p class="empty-history">暂无识别记录</p>';
+        return;
+      }
+      historyList.innerHTML = items.map((item) => `
+        <button class="history-item" type="button" data-text="${encodeURIComponent(item.text || '')}">
+          <span>${item.text || '(空结果)'}</span>
+          <small>${item.filename || 'unknown'} · ${item.language_name || item.language || '--'} · ${formatPercent((item.confidence || 0) * 100)} · ${item.created_at || ''}</small>
+        </button>
+      `).join('');
+      document.querySelectorAll('.history-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          latestText = decodeURIComponent(item.dataset.text || '');
+          resultText.textContent = latestText || '(空结果)';
+          emptyResult.classList.add('hidden');
+          resultContent.classList.remove('hidden');
+        });
+      });
+    }
+
+    audioInput.addEventListener('change', () => updateFile(audioInput.files[0]));
+
+    ['dragenter', 'dragover'].forEach((eventName) => {
+      dropzone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropzone.classList.add('dragging');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((eventName) => {
+      dropzone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropzone.classList.remove('dragging');
+      });
+    });
+
+    dropzone.addEventListener('drop', (event) => {
+      const file = event.dataTransfer.files[0];
+      if (!file) return;
+      audioInput.files = event.dataTransfer.files;
+      updateFile(file);
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      hideError();
+      loading.classList.remove('hidden');
+      startLoadingSteps();
+
+      try {
+        const response = await fetch('/api/predict', { method: 'POST', body: new FormData(form) });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || '识别失败');
+        latestText = payload.text || '';
+        resultText.textContent = latestText || '(空结果)';
+        resultLanguage.textContent = `${payload.language_name} (${payload.language})`;
+        resultConfidence.textContent = formatPercent(payload.confidence * 100);
+        resultDuration.textContent = `${Number(payload.duration || 0).toFixed(2)}s`;
+        resultLatency.textContent = `${Number(payload.latency || 0).toFixed(3)}s`;
+        emptyResult.classList.add('hidden');
+        resultContent.classList.remove('hidden');
+        await loadHistory();
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        stopLoadingSteps();
+        loading.classList.add('hidden');
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      hideError();
+      filePreview.classList.add('hidden');
+      audioPanel.classList.add('hidden');
+      dropzone.classList.remove('has-file');
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      audioUrl = null;
+      audioPlayer.removeAttribute('src');
+      audioPlayer.load();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(latestText || '');
+      copyBtn.textContent = '已复制';
+      setTimeout(() => { copyBtn.textContent = '复制文本'; }, 1200);
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([latestText || ''], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'asr_result.txt';
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    clearHistoryBtn.addEventListener('click', async () => {
+      await fetch('/api/history', { method: 'DELETE' });
+      await loadHistory();
+    });
+
+    loadStatus().catch(() => {});
+    loadHistory().catch(() => {});
+  </script>
+</body>
+</html>

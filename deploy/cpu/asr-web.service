@@ -1,0 +1,17 @@
+[Unit]
+Description=LAConformer-ASR Web Service
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/asr_web/speech_recognition_system
+Environment=PORT=5000
+Environment=OMP_NUM_THREADS=1
+Environment=MKL_NUM_THREADS=1
+ExecStart=/opt/asr_web/speech_recognition_system/deploy/cpu/start_server.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

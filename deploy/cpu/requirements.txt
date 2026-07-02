@@ -1,0 +1,9 @@
+flask
+gunicorn
+numpy
+jiwer
+librosa
+soundfile
+tqdm
+sentencepiece
+pymysql

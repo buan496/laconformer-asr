@@ -1,0 +1,7 @@
+case,best_epoch,best_train_loss,best_avg_err,best_zh_cer,best_en_wer,best_lang_acc,last_epoch,last_train_loss,last_avg_err,last_zh_cer,last_en_wer,last_lang_acc,note
+full,92,0.3137,51.19,42.68,59.69,99.65,100,0.2953,51.44,43.82,59.06,99.65,LAF + layer-6 injection
+no_injection,96,0.8317,69.36,54.07,84.64,99.35,100,0.8228,69.62,54.49,84.75,99.35,LAF retained but language embedding injection disabled
+no_laf,100,0.5305,61.58,48.92,74.24,50.00,100,0.5305,61.58,48.92,74.24,50.00,LAF and language auxiliary loss disabled
+inject_3,42,4.4626,97.16,96.72,97.61,99.60,43,4.4592,97.18,96.75,97.61,99.60,Early-stopped because it did not show effective convergence
+inject_9,98,0.4374,56.88,45.80,67.96,99.30,100,0.4276,56.98,46.24,67.73,99.40,LAF injection moved to layer 9
+inject_11,100,0.4688,56.80,43.99,69.61,99.75,100,0.4688,56.80,43.99,69.61,99.75,LAF injection moved to layer 11

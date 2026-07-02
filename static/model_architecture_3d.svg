@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="620" viewBox="0 0 1280 620" role="img" aria-labelledby="title desc">
+  <title id="title">LAConformer-ASR模型架构三维示意图</title>
+  <desc id="desc">展示音频输入、Log-Mel特征、LanguageAwareFrontend、Conformer编码器、CTC输出头和识别文本的处理流程。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="0.55" stop-color="#eef5ef"/>
+      <stop offset="1" stop-color="#dcebe4"/>
+    </linearGradient>
+    <linearGradient id="greenFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f8a6a"/>
+      <stop offset="1" stop-color="#15503d"/>
+    </linearGradient>
+    <linearGradient id="goldFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#efd18a"/>
+      <stop offset="1" stop-color="#c99a3e"/>
+    </linearGradient>
+    <linearGradient id="redFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d97362"/>
+      <stop offset="1" stop-color="#9f382d"/>
+    </linearGradient>
+    <linearGradient id="blueFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5f8eba"/>
+      <stop offset="1" stop-color="#315f87"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-30%" width="150%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#102a20" flood-opacity="0.22"/>
+    </filter>
+    <filter id="softShadow" x="-20%" y="-30%" width="150%" height="170%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#102a20" flood-opacity="0.16"/>
+    </filter>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L12,7 L2,12 Z" fill="#1f6f55"/>
+    </marker>
+    <style>
+      .title { font: 800 30px "Microsoft YaHei", sans-serif; fill: #17231f; }
+      .sub { font: 500 15px "Microsoft YaHei", sans-serif; fill: #65736c; }
+      .label { font: 800 21px "Microsoft YaHei", sans-serif; fill: #fff; }
+      .small { font: 500 13px "Microsoft YaHei", sans-serif; fill: rgba(255,255,255,.86); }
+      .darkLabel { font: 800 20px "Microsoft YaHei", sans-serif; fill: #17231f; }
+      .darkSmall { font: 500 13px "Microsoft YaHei", sans-serif; fill: #5f6e67; }
+      .caption { font: 700 15px "Microsoft YaHei", sans-serif; fill: #1f6f55; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="620" rx="38" fill="url(#bg)"/>
+  <circle cx="1080" cy="80" r="170" fill="#1f6f55" opacity="0.08"/>
+  <circle cx="130" cy="540" r="210" fill="#d8af5f" opacity="0.12"/>
+  <path d="M60 122 C240 52, 410 72, 560 126 S900 180, 1188 98" fill="none" stroke="#1f6f55" stroke-width="2" opacity="0.12"/>
+
+  <text x="58" y="64" class="title">LAConformer-ASR模型架构</text>
+  <text x="58" y="92" class="sub">语言感知前端将语言条件注入Conformer第6层，中文与英文分别通过CTC输出头解码</text>
+
+  <g transform="translate(58,165)" filter="url(#softShadow)">
+    <polygon points="22,0 210,0 232,22 44,22" fill="#f4dfaa"/>
+    <polygon points="210,0 232,22 232,132 210,110" fill="#c99a3e"/>
+    <rect x="0" y="22" width="210" height="110" rx="18" fill="url(#goldFront)"/>
+    <text x="105" y="70" text-anchor="middle" class="darkLabel">音频输入</text>
+    <text x="105" y="98" text-anchor="middle" class="darkSmall">16kHz单声道</text>
+  </g>
+
+  <line x1="304" y1="250" x2="376" y2="250" stroke="#1f6f55" stroke-width="5" marker-end="url(#arrow)"/>
+
+  <g transform="translate(392,165)" filter="url(#softShadow)">
+    <polygon points="22,0 210,0 232,22 44,22" fill="#7da7cc"/>
+    <polygon points="210,0 232,22 232,132 210,110" fill="#315f87"/>
+    <rect x="0" y="22" width="210" height="110" rx="18" fill="url(#blueFront)"/>
+    <text x="105" y="70" text-anchor="middle" class="label">特征提取</text>
+    <text x="105" y="98" text-anchor="middle" class="small">80维Log-Mel</text>
+  </g>
+
+  <line x1="638" y1="250" x2="710" y2="250" stroke="#1f6f55" stroke-width="5" marker-end="url(#arrow)"/>
+
+  <g transform="translate(726,137)" filter="url(#shadow)">
+    <polygon points="24,0 274,0 302,28 52,28" fill="#48a783"/>
+    <polygon points="274,0 302,28 302,188 274,160" fill="#15503d"/>
+    <rect x="0" y="28" width="274" height="160" rx="20" fill="url(#greenFront)"/>
+    <text x="137" y="78" text-anchor="middle" class="label">LanguageAwareFrontend</text>
+    <text x="137" y="110" text-anchor="middle" class="small">CNN + BiLSTM + Attention</text>
+    <text x="137" y="138" text-anchor="middle" class="small">输出语言分类与语言嵌入</text>
+  </g>
+
+  <line x1="1028" y1="250" x2="1102" y2="250" stroke="#1f6f55" stroke-width="5" marker-end="url(#arrow)"/>
+
+  <g transform="translate(760,390)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="228" height="76" rx="20" fill="#fffdf6" stroke="#1f6f55" stroke-width="2"/>
+    <text x="114" y="31" text-anchor="middle" class="caption">语言嵌入注入</text>
+    <text x="114" y="55" text-anchor="middle" class="darkSmall">Conformer第6层</text>
+  </g>
+  <path d="M868 326 C868 348, 868 362, 868 386" fill="none" stroke="#1f6f55" stroke-width="5" marker-end="url(#arrow)"/>
+
+  <g transform="translate(1120,125)" filter="url(#shadow)">
+    <polygon points="20,0 110,0 134,24 44,24" fill="#df8b7d"/>
+    <polygon points="110,0 134,24 134,230 110,206" fill="#9f382d"/>
+    <rect x="0" y="24" width="110" height="206" rx="18" fill="url(#redFront)"/>
+    <text x="55" y="72" text-anchor="middle" class="label">CTC</text>
+    <text x="55" y="102" text-anchor="middle" class="small">ctc_zh</text>
+    <text x="55" y="128" text-anchor="middle" class="small">ctc_en</text>
+    <text x="55" y="164" text-anchor="middle" class="small">文本输出</text>
+  </g>
+
+  <g transform="translate(598,500)">
+    <rect x="0" y="0" width="520" height="58" rx="20" fill="#fffdf6" stroke="#d8af5f" stroke-width="2"/>
+    <text x="260" y="36" text-anchor="middle" class="darkSmall">共享主干负责声学上下文建模，语言条件负责中英差异调制</text>
+  </g>
+
+  <g transform="translate(1082,390)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="138" height="74" rx="20" fill="#fffdf6" stroke="#9f382d" stroke-width="2"/>
+    <text x="69" y="31" text-anchor="middle" class="caption" fill="#9f382d">识别结果</text>
+    <text x="69" y="55" text-anchor="middle" class="darkSmall">中文 / English</text>
+  </g>
+  <path d="M1175 356 C1175 366, 1175 376, 1175 386" fill="none" stroke="#9f382d" stroke-width="4" marker-end="url(#arrow)"/>
+</svg>

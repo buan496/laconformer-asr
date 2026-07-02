@@ -1,0 +1,18 @@
+services:
+  asr-web:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    container_name: laconformer-asr-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      ASR_CHECKPOINT: /app/checkpoints/asr/best_model.pt
+      ASR_TOKENIZER: /app/checkpoints/asr/tokenizer.json
+      ASR_MAX_UPLOAD_MB: "80"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
